@@ -1,0 +1,111 @@
+{
+  "users": {
+    "1": {
+      "id": 1,
+      "username": "test",
+      "email": "test@example.com",
+      "password_hash": "test123",
+      "is_active": true,
+      "is_admin": false,
+      "created_at": "2026-02-03T21:42:49.7665767+08:00",
+      "updated_at": "2026-02-03T21:42:49.7665767+08:00"
+    },
+    "2": {
+      "id": 2,
+      "username": "ai",
+      "email": "ai@example.com",
+      "password_hash": "114514",
+      "is_active": true,
+      "is_admin": false,
+      "created_at": "2026-02-03T21:43:49.4543156+08:00",
+      "updated_at": "2026-02-03T21:43:49.4543156+08:00"
+    }
+  },
+  "sessions": {
+    "1": {
+      "id": 1,
+      "user_id": 1,
+      "title": "我的学习对话",
+      "model": "scisense-ai",
+      "created_at": "2026-02-03T21:43:03.9508343+08:00",
+      "updated_at": "2026-02-03T21:43:03.9508343+08:00"
+    },
+    "2": {
+      "id": 2,
+      "user_id": 2,
+      "title": "我的学习对话1",
+      "model": "scisense-ai",
+      "created_at": "2026-02-03T21:43:55.7250561+08:00",
+      "updated_at": "2026-02-03T21:43:55.7250561+08:00"
+    }
+  },
+  "messages": {
+    "1": {
+      "id": 1,
+      "session_id": 1,
+      "role": "user",
+      "content": "什么是欧姆定律？",
+      "tokens": 0,
+      "created_at": "2026-02-03T21:43:06.4493064+08:00"
+    },
+    "2": {
+      "id": 2,
+      "session_id": 1,
+      "role": "assistant",
+      "content": "欧姆定律是电学基本定律之一，描述了电流、电压和电阻之间的关系。\n\n公式：V = I × R\n\n其中：\n- V 表示电压（伏特）\n- I 表示电流（安培）\n- R 表示电阻（欧姆）\n\n应用场景：\n1. 计算电路中的电流\n2. 确定所需的电阻值\n3. 分析串联和并联电路\n\n注意：欧姆定律适用于线性电阻元件，在恒定温度下成立。",
+      "tokens": 0,
+      "created_at": "2026-02-03T21:43:14.6692009+08:00"
+    },
+    "3": {
+      "id": 3,
+      "session_id": 1,
+      "role": "user",
+      "content": "如何计算并联电阻？",
+      "tokens": 0,
+      "created_at": "2026-02-03T21:43:20.9769672+08:00"
+    },
+    "4": {
+      "id": 4,
+      "session_id": 1,
+      "role": "assistant",
+      "content": "并联电阻的计算：\n\n对于n个电阻并联：\n1/R_total = 1/R₁ + 1/R₂ + ... + 1/Rₙ\n\n两个电阻并联的简化公式：\nR_total = (R₁ × R₂) / (R₁ + R₂)\n\n特点：\n- 总电阻小于任意一个分电阻\n- 各电阻两端电压相等\n- 总电流等于各支路电流之和\n\n计算示例：\nR₁=10Ω, R₂=20Ω 并联：\n1/R = 1/10 + 1/20 = 3/20\nR = 20/3 ≈ 6.67Ω",
+      "tokens": 0,
+      "created_at": "2026-02-03T21:43:20.9786781+08:00"
+    },
+    "5": {
+      "id": 5,
+      "session_id": 2,
+      "role": "user",
+      "content": "如何计算并联电阻？",
+      "tokens": 0,
+      "created_at": "2026-02-03T21:43:59.1669341+08:00"
+    },
+    "6": {
+      "id": 6,
+      "session_id": 2,
+      "role": "assistant",
+      "content": "并联电阻的计算：\n\n对于n个电阻并联：\n1/R_total = 1/R₁ + 1/R₂ + ... + 1/Rₙ\n\n两个电阻并联的简化公式：\nR_total = (R₁ × R₂) / (R₁ + R₂)\n\n特点：\n- 总电阻小于任意一个分电阻\n- 各电阻两端电压相等\n- 总电流等于各支路电流之和\n\n计算示例：\nR₁=10Ω, R₂=20Ω 并联：\n1/R = 1/10 + 1/20 = 3/20\nR = 20/3 ≈ 6.67Ω",
+      "tokens": 0,
+      "created_at": "2026-02-03T21:43:59.1683001+08:00"
+    }
+  },
+  "documents": {
+    "2": {
+      "id": 2,
+      "user_id": 1,
+      "filename": "test-doc.txt",
+      "filepath": "kb-files\\doc-20260204-204718-test-doc.txt",
+      "filetype": "text/plain",
+      "filesize": 170,
+      "content": "欧姆定律是电学基本定律之一，描述了电流、电压和电阻之间的关系。\r\n公式：V = I × R\r\n其中V表示电压，I表示电流，R表示电阻。",
+      "status": "uploaded",
+      "created_at": "2026-02-04T20:47:18.0093285+08:00"
+    }
+  },
+  "text_chunks": {},
+  "next_user_id": 3,
+  "next_session_id": 3,
+  "next_message_id": 7,
+  "next_document_id": 3,
+  "next_chunk_id": 1
+}
