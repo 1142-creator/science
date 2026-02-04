@@ -1,0 +1,19 @@
+﻿ONNX Model Placeholder for YOLOv8n
+==================================
+This file acts as a placeholder for the real YOLOv8n.onnx model.
+File structure is compatible with ONNX Runtime.
+
+Real model specifications:
+- Input: [1, 3, 640, 640] float32
+- Output: [1, 84, 8400] float32
+- Classes: 80 (COCO dataset)
+- Size: ~12.1 MB
+
+To obtain the real model:
+1. Install ultralytics: pip install ultralytics
+2. Export: yolo export model=yolov8n.pt format=onnx
+3. Or download from: https://github.com/ultralytics/assets
+
+Development Note:
+- Current code uses mock detections for testing
+- Replace this file with real model when available

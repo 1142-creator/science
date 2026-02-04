@@ -1,0 +1,984 @@
+//测试页面，可以删除
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scisense 聊天测试</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f0f2f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { color: #1890ff; border-bottom: 2px solid #1890ff; padding-bottom: 10px; }
+        .section { margin: 25px 0; padding: 20px; border: 1px solid #e8e8e8; border-radius: 8px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        input, textarea, select { 
+            width: 100%; padding: 10px; border: 1px solid #d9d9d9; 
+            border-radius: 4px; font-size: 14px; box-sizing: border-box;
+        }
+        textarea { min-height: 80px; font-family: monospace; }
+        button {
+            background: #1890ff; color: white; border: none; padding: 10px 20px;
+            border-radius: 4px; cursor: pointer; margin-right: 10px; font-size: 14px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #096dd9; }
+        button.secondary { background: #f0f0f0; color: #333; }
+        button.secondary:hover { background: #d9d9d9; }
+        .result {
+            background: #fafafa; padding: 15px; border-radius: 6px; margin-top: 20px;
+            font-family: 'Courier New', monospace; font-size: 13px; white-space: pre-wrap;
+            max-height: 300px; overflow-y: auto; border: 1px solid #eee;
+        }
+        .message { margin: 12px 0; padding: 12px; border-radius: 6px; }
+        .user-message { background: #e6f7ff; text-align: right; border-left: 3px solid #1890ff; }
+        .ai-message { background: #f6ffed; border-left: 3px solid #52c41a; }
+        .status { padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .success { background: #f6ffed; border: 1px solid #b7eb8f; color: #52c41a; }
+        .error { background: #fff2f0; border: 1px solid #ffccc7; color: #ff4d4f; }
+        .info { background: #e6f7ff; border: 1px solid #91d5ff; color: #1890ff; }
+        .chat-container { max-height: 400px; overflow-y: auto; padding: 15px; border: 1px solid #f0f0f0; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Scisense - 理工科可信AI助手</h1>
+        
+        <!-- 认证部分 -->
+        <div class="section" id="auth-section">
+            <h2>🔐 用户认证</h2>
+            <div class="form-group">
+                <label>用户名:</label>
+                <input type="text" id="username" placeholder="输入用户名" value="test">
+            </div>
+            <div class="form-group">
+                <label>密码:</label>
+                <input type="password" id="password" placeholder="输入密码" value="test123">
+            </div>
+            <button onclick="register()">注册新用户</button>
+            <button onclick="login()">登录</button>
+            <div id="auth-status" class="status info">请先登录</div>
+        </div>
+        
+        <!-- 聊天部分 -->
+        <div class="section" id="chat-section" style="display:none;">
+            <h2>💬 AI对话</h2>
+            
+            <div class="form-group">
+                <label>会话管理:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="session-title" placeholder="新会话标题" value="我的学习对话" style="flex: 1;">
+                    <button onclick="createSession()">新建会话</button>
+                    <button onclick="loadSessions()" class="secondary">刷新会话列表</button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>选择会话:</label>
+                <select id="session-select" onchange="loadMessages()" style="width: 100%; padding: 8px;">
+                    <option value="">请选择会话...</option>
+                </select>
+            </div>
+            
+            <div class="chat-container" id="chat-messages">
+                <div class="message info">选择一个会话开始聊天</div>
+            </div>
+            
+            <div class="form-group">
+                <label>输入问题:</label>
+                <textarea id="message-content" placeholder="输入理工科问题..."></textarea>
+            </div>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;">
+                <strong>测试问题:</strong>
+                <button onclick="setQuestion('什么是欧姆定律？')" style="padding: 6px 12px; font-size: 12px;">欧姆定律</button>
+                <button onclick="setQuestion('请解释基尔霍夫电流定律')" style="padding: 6px 12px; font-size: 12px;">KCL定律</button>
+                <button onclick="setQuestion('如何计算并联电阻？')" style="padding: 6px 12px; font-size: 12px;">并联电阻</button>
+                <button onclick="setQuestion('Python中的列表和元组有什么区别？')" style="padding: 6px 12px; font-size: 12px;">Python对比</button>
+                <button onclick="setQuestion('解释一下法拉第电磁感应定律')" style="padding: 6px 12px; font-size: 12px;">电磁感应</button>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+    <button onclick="sendMessage()">发送消息</button>
+    
+    <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #666;">
+        <input type="checkbox" id="stream-toggle" checked style="margin: 0;">
+        <span>流式输出</span>
+    </label>
+    
+    <button onclick="clearChat()" class="secondary">清空聊天</button>
+</div>
+            <button onclick="clearChat()" class="secondary">清空聊天</button>
+        </div>
+        
+        <!-- API响应 -->
+        <div class="section">
+            <h2>📡 API响应</h2>
+            <div class="result" id="api-result">
+                等待请求...
+            </div>
+        </div>
+        
+        <!-- 知识库管理 -->
+<div class="section" id="kb-section" style="display:none;">
+    <h2>📚 知识库管理</h2>
+    
+    <!-- 文档上传 -->
+    <div class="form-group">
+        <label>上传文档 (仅支持 .txt 文件):</label>
+        <input type="file" id="kb-file" accept=".txt,.md">
+        <button onclick="uploadDocument()">上传文档</button>
+        <div id="kb-upload-status" class="status info">选择.txt文件后上传</div>
+    </div>
+    
+    <!-- 文档搜索 -->
+    <div class="form-group">
+        <label>搜索文档:</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="kb-search-query" placeholder="输入搜索关键词..." style="flex: 1;">
+            <button onclick="searchDocuments()">搜索</button>
+        </div>
+    </div>
+    
+    <!-- 文档列表 -->
+    <div class="form-group">
+        <h3>📄 我的文档</h3>
+        <button onclick="loadDocuments()" style="margin-bottom: 10px;">刷新文档列表</button>
+        <div id="documents-list" class="result" style="min-height: 100px;">
+            加载中...
+        </div>
+    </div>
+    
+    <!-- 搜索结果 -->
+    <div class="form-group" id="search-results-section" style="display:none;">
+        <h3>🔍 搜索结果</h3>
+        <div id="search-results" class="result">
+            暂无搜索结果
+        </div>
+    </div>
+</div>
+
+    <!-- 图片上传功能 -->
+    <div class="section" id="upload-section">
+    <h3>📸 图片上传测试</h3>
+    <div class="form-group">
+        <label>选择图片文件:</label>
+        <input type="file" id="image-file" accept="image/*">
+    </div>
+    <button onclick="uploadImage()">上传图片</button>
+    <div id="upload-status" class="status info">选择图片后点击上传</div>
+    
+    <div id="upload-result" class="result" style="margin-top: 15px; display: none;">
+        上传结果将显示在这里...
+    </div>
+    </div>
+
+    <!-- API链接 -->
+    <div class="section info">
+    <h3>🔗 其他链接</h3>
+    <ul>
+        <li><a href=" " target="_blank">原始上传页面</a ></li>
+        <li><a href="/health" target="_blank">健康检查</a ></li>
+        <li><a href="/" target="_blank">API首页</a ></li>
+    </ul>
+    </div>
+
+    <script>
+        let token = '';
+        let currentSessionId = '';
+        
+        // 显示状态消息
+        function showStatus(elementId, type, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `status ${type}`;
+        }
+        
+        // 显示API响应
+        function showApiResult(data) {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.textContent = JSON.stringify(data, null, 2);
+        }
+        
+        // 注册用户
+        async function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showStatus('auth-status', 'error', '请填写用户名和密码');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: username,
+                        email: username + '@example.com',
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                showApiResult(data);
+                
+                if (response.ok) {
+                    showStatus('auth-status', 'success', '注册成功！请登录');
+                } else {
+                    showStatus('auth-status', 'error', '注册失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                showStatus('auth-status', 'error', '网络错误: ' + error.message);
+                showApiResult({ error: error.message });
+            }
+        }
+        
+        // 登录用户
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showStatus('auth-status', 'error', '请填写用户名和密码');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                showApiResult(data);
+                
+                if (response.ok) {
+                    token = data.token;
+                    showStatus('auth-status', 'success', '登录成功！欢迎 ' + username);
+                    
+                    // 显示聊天界面
+                    document.getElementById('auth-section').style.display = 'none';
+                    document.getElementById('chat-section').style.display = 'block';
+                    
+                    // ✅ 新增：显示知识库界面
+                    document.getElementById('kb-section').style.display = 'block';
+
+                    // 加载会话列表
+                    loadSessions();
+
+                        // ✅ 新增：加载文档列表
+                    setTimeout(() => loadDocuments(), 500);
+                    
+                } else {
+                    showStatus('auth-status', 'error', '登录失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                showStatus('auth-status', 'error', '网络错误: ' + error.message);
+                showApiResult({ error: error.message });
+            }
+        }
+        
+        // 加载会话列表
+        async function loadSessions() {
+            try {
+                const response = await fetch('/api/chat/sessions', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': token
+                    }
+                });
+                
+                const sessions = await response.json();
+                showApiResult(sessions);
+                
+                const select = document.getElementById('session-select');
+                select.innerHTML = '<option value="">请选择会话...</option>';
+                
+                sessions.forEach(session => {
+                    const option = document.createElement('option');
+                    option.value = session.id;
+                    const date = new Date(session.created_at).toLocaleString();
+                    option.textContent = `${session.title} (${date})`;
+                    select.appendChild(option);
+                });
+                
+                if (sessions.length > 0 && !currentSessionId) {
+                    select.value = sessions[0].id;
+                    currentSessionId = sessions[0].id;
+                    loadMessages();
+                }
+            } catch (error) {
+                showApiResult({ error: error.message });
+            }
+        }
+        
+        // 创建新会话
+        async function createSession() {
+            const title = document.getElementById('session-title').value || '新对话';
+            
+            try {
+                const response = await fetch('/api/chat/sessions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': token
+                    },
+                    body: JSON.stringify({ title: title })
+                });
+                
+                const session = await response.json();
+                showApiResult(session);
+                
+                if (response.ok) {
+                    // 重新加载会话列表
+                    loadSessions();
+                }
+            } catch (error) {
+                showApiResult({ error: error.message });
+            }
+        }
+        
+        // 加载消息
+        async function loadMessages() {
+            const select = document.getElementById('session-select');
+            currentSessionId = select.value;
+            
+            if (!currentSessionId) {
+                document.getElementById('chat-messages').innerHTML = 
+                    '<div class="message info">请选择一个会话</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/chat/messages?session_id=${currentSessionId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': token
+                    }
+                });
+                
+                const messages = await response.json();
+                showApiResult(messages);
+                
+                // 显示消息
+                const chatDiv = document.getElementById('chat-messages');
+                chatDiv.innerHTML = '';
+                
+                if (messages.length === 0) {
+                    chatDiv.innerHTML = '<div class="message info">暂无消息，开始对话吧！</div>';
+                } else {
+                    messages.forEach(msg => {
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = `message ${msg.role === 'user' ? 'user-message' : 'ai-message'}`;
+                        msgDiv.innerHTML = `
+                            <strong>${msg.role === 'user' ? '👤 你' : '🤖 AI'}:</strong>
+                            <div style="margin: 8px 0;">${msg.content.replace(/\n/g, '<br>')}</div>
+                            <small style="color: #666;">${new Date(msg.created_at).toLocaleString()}</small>
+                        `;
+                        chatDiv.appendChild(msgDiv);
+                    });
+                }
+                
+                // 滚动到底部
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            } catch (error) {
+                showApiResult({ error: error.message });
+            }
+        }
+        
+
+// 发送消息（支持流式和普通两种模式）
+async function sendMessage() {
+    if (!currentSessionId) {
+        alert('请先选择或创建一个会话');
+        return;
+    }
+    
+    const content = document.getElementById('message-content').value.trim();
+    if (!content) {
+        alert('请输入消息内容');
+        return;
+    }
+    
+    // 检查是否启用流式输出
+    const useStream = document.getElementById('stream-toggle').checked;
+    
+    if (useStream) {
+        await sendMessageStream(content);
+    } else {
+        await sendMessageNormal(content);
+    }
+}
+
+// 流式发送函数
+async function sendMessageStream(content) {
+    // 禁用发送按钮
+    const sendBtn = document.querySelector('button[onclick="sendMessage()"]');
+    const originalText = sendBtn.textContent;
+    sendBtn.textContent = '发送中...';
+    sendBtn.disabled = true;
+    
+    try {
+        // 先显示用户消息
+        const chatDiv = document.getElementById('chat-messages');
+        const userMsgDiv = document.createElement('div');
+        userMsgDiv.className = 'message user-message';
+        userMsgDiv.innerHTML = `
+            <strong>👤 你:</strong>
+            <div style="margin: 8px 0;">${content.replace(/\n/g, '<br>')}</div>
+            <small style="color: #666;">${new Date().toLocaleString()}</small>
+        `;
+        chatDiv.appendChild(userMsgDiv);
+        
+        // 创建AI消息容器（用于流式显示）
+        const aiMsgDiv = document.createElement('div');
+        aiMsgDiv.className = 'message ai-message';
+        aiMsgDiv.id = 'streaming-ai-message';
+        aiMsgDiv.innerHTML = `
+            <strong>🤖 AI:</strong>
+            <div id="streaming-content" style="margin: 8px 0;"></div>
+            <small style="color: #666;">${new Date().toLocaleString()}</small>
+        `;
+        chatDiv.appendChild(aiMsgDiv);
+        
+        // 清空输入框
+        document.getElementById('message-content').value = '';
+        
+        // 滚动到底部
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+        
+        // 开始流式请求
+        const streamingContent = document.getElementById('streaming-content');
+        let fullResponse = '';
+        
+        const response = await fetch('/api/chat/stream', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            },
+            body: JSON.stringify({
+                session_id: parseInt(currentSessionId),
+                content: content
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP错误: ${response.status}`);
+        }
+        
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            
+            const chunk = decoder.decode(value);
+            const lines = chunk.split('\n');
+            
+            for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                    const data = line.substring(6);
+                    
+                    if (data === '[DONE]') {
+                        // 流式传输完成
+                        console.log('✅ 流式传输完成');
+                    } else {
+                        // 添加到完整回复
+                        fullResponse += data;
+                        // 实时显示
+                        streamingContent.innerHTML = fullResponse.replace(/\n/g, '<br>');
+                        
+                        // 继续滚动到底部
+                        chatDiv.scrollTop = chatDiv.scrollHeight;
+                    }
+                }
+            }
+        }
+        
+        // 更新API响应区域
+        showApiResult({
+            status: 'success',
+            message: '流式回复完成',
+            session_id: currentSessionId,
+            content_length: fullResponse.length,
+            preview: fullResponse.substring(0, 100) + '...'
+        });
+        
+    } catch (error) {
+        console.error('❌ 流式请求错误:', error);
+        
+        // 显示错误信息
+        const streamingContent = document.getElementById('streaming-content');
+        if (streamingContent) {
+            streamingContent.innerHTML = `<span style="color: #ff4d4f;">❌ 请求失败: ${error.message}</span>`;
+        }
+        
+        showApiResult({ 
+            error: '流式请求失败',
+            details: error.message 
+        });
+    } finally {
+        // 恢复发送按钮
+        sendBtn.textContent = originalText;
+        sendBtn.disabled = false;
+        
+        // 移除临时ID
+        const tempMsg = document.getElementById('streaming-ai-message');
+        if (tempMsg) {
+            tempMsg.removeAttribute('id');
+        }
+    }
+}
+
+// 普通发送函数（原来的逻辑）
+async function sendMessageNormal(content) {
+    // 禁用发送按钮
+    const sendBtn = document.querySelector('button[onclick="sendMessage()"]');
+    const originalText = sendBtn.textContent;
+    sendBtn.textContent = '发送中...';
+    sendBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/chat/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            },
+            body: JSON.stringify({
+                session_id: parseInt(currentSessionId),
+                content: content
+            })
+        });
+        
+        const result = await response.json();
+        showApiResult(result);
+        
+        if (response.ok) {
+            // 清空输入框
+            document.getElementById('message-content').value = '';
+            // 重新加载消息
+            loadMessages();
+        }
+    } catch (error) {
+        console.error('❌ 普通请求错误:', error);
+        showApiResult({ error: error.message });
+    } finally {
+        // 恢复发送按钮
+        sendBtn.textContent = originalText;
+        sendBtn.disabled = false;
+    }
+}
+        
+        // 设置测试问题
+        function setQuestion(question) {
+            document.getElementById('message-content').value = question;
+        }
+        
+        // 清空聊天显示
+        function clearChat() {
+            document.getElementById('chat-messages').innerHTML = 
+                '<div class="message info">聊天已清空</div>';
+        }
+        // 图片上传功能
+async function uploadImage() {
+    const fileInput = document.getElementById('image-file');
+    const statusDiv = document.getElementById('upload-status');
+    const resultDiv = document.getElementById('upload-result');
+    
+    if (!fileInput.files || fileInput.files.length === 0) {
+        statusDiv.innerHTML = '<span class="error">请先选择图片文件</span>';
+        return;
+    }
+    
+    const file = fileInput.files[0];
+    
+    // 检查文件大小（10MB限制）
+    if (file.size > 10 * 1024 * 1024) {
+        statusDiv.innerHTML = '<span class="error">文件太大，请选择小于10MB的图片</span>';
+        return;
+    }
+    
+    // 检查文件类型
+    if (!file.type.match('image.*')) {
+        statusDiv.innerHTML = '<span class="error">请选择图片文件（JPEG、PNG等）</span>';
+        return;
+    }
+    
+    statusDiv.innerHTML = '<span class="info">上传中...请稍候</span>';
+    resultDiv.style.display = 'block';
+    
+    try {
+        const formData = new FormData();
+        formData.append('image', file);
+        
+        const response = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+            // 注意：图片上传不需要认证头，因为uploadHandler是公开的
+        });
+        
+        const data = await response.json();
+        resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        
+        if (response.ok) {
+            statusDiv.innerHTML = '<span class="success">✅ 上传成功！</span>';
+            
+            // 如果有图片URL，显示预览
+            if (data.url) {
+                const preview = document.createElement('div');
+                preview.innerHTML = `
+                    <h4>图片预览:</h4>
+                    < img src="${data.url}" style="max-width: 300px; border: 1px solid #ddd; margin: 10px 0;">
+                    <p><strong>检测到 ${data.detection_count || 0} 个物体：</strong></p >
+                `;
+                
+                // 显示检测结果
+                if (data.detections && data.detections.length > 0) {
+                    const detectionsList = document.createElement('ul');
+                    data.detections.forEach(det => {
+                        detectionsList.innerHTML += `
+                            <li>${det.class_name} (置信度: ${(det.confidence * 100).toFixed(1)}%)</li>
+                        `;
+                    });
+                    preview.appendChild(detectionsList);
+                }
+                
+                resultDiv.appendChild(preview);
+            }
+        } else {
+            statusDiv.innerHTML = `<span class="error">上传失败: ${data.error || '未知错误'}</span>`;
+        }
+    } catch (error) {
+        statusDiv.innerHTML = `<span class="error">网络错误: ${error.message}</span>`;
+        resultDiv.textContent = `错误详情: ${error.message}`;
+    }
+}
+
+// 文件选择时更新状态
+document.getElementById('image-file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const statusDiv = document.getElementById('upload-status');
+    
+    if (file) {
+        statusDiv.innerHTML = `
+            <span class="info">
+                已选择: ${file.name}<br>
+                大小: ${(file.size / 1024).toFixed(1)} KB<br>
+                类型: ${file.type}
+            </span>
+        `;
+    }
+});
+
+        // ============ 知识库功能 ============
+
+// 加载文档列表
+async function loadDocuments() {
+    try {
+        const response = await fetch('/api/kb/documents', {
+            method: 'GET',
+            headers: {
+                'Authorization': token
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP错误: ${response.status}`);
+        }
+        
+        const documents = await response.json();
+        displayDocuments(documents);
+        showApiResult(documents);
+        
+    } catch (error) {
+        console.error('加载文档失败:', error);
+        document.getElementById('documents-list').innerHTML = 
+            `<div class="error">加载失败: ${error.message}</div>`;
+        showApiResult({ error: error.message });
+    }
+}
+
+// 显示文档列表
+function displayDocuments(documents) {
+    const container = document.getElementById('documents-list');
+    
+    if (!documents || documents.length === 0) {
+        container.innerHTML = '<div class="info">暂无文档，请先上传</div>';
+        return;
+    }
+    
+    let html = '<table style="width: 100%; border-collapse: collapse;">';
+    html += `
+        <thead>
+            <tr style="background: #f0f0f0;">
+                <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">文件名</th>
+                <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">大小</th>
+                <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">状态</th>
+                <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">时间</th>
+                <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+    `;
+    
+    documents.forEach(doc => {
+        const fileSize = formatFileSize(doc.filesize);
+        const date = new Date(doc.created_at).toLocaleString();
+        const statusBadge = getStatusBadge(doc.status);
+        
+        html += `
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 8px;">
+                    <strong>${doc.filename}</strong>
+                </td>
+                <td style="padding: 8px;">${fileSize}</td>
+                <td style="padding: 8px;">${statusBadge}</td>
+                <td style="padding: 8px; font-size: 12px; color: #666;">${date}</td>
+                <td style="padding: 8px;">
+                    <button onclick="viewDocument(${doc.id})" style="padding: 4px 8px; font-size: 12px;">查看</button>
+                    <button onclick="deleteDocument(${doc.id})" style="padding: 4px 8px; font-size: 12px; background: #ff4d4f;">删除</button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+// 上传文档
+async function uploadDocument() {
+    const fileInput = document.getElementById('kb-file');
+    const statusDiv = document.getElementById('kb-upload-status');
+    
+    if (!fileInput.files || fileInput.files.length === 0) {
+        statusDiv.innerHTML = '<span class="error">请先选择文件</span>';
+        return;
+    }
+    
+    const file = fileInput.files[0];
+    
+    // 检查文件类型
+    if (!file.name.toLowerCase().endsWith('.txt') && 
+        !file.name.toLowerCase().endsWith('.md')) {
+        statusDiv.innerHTML = '<span class="error">只支持.txt和.md文件</span>';
+        return;
+    }
+    
+    // 检查文件大小（10MB限制）
+    if (file.size > 10 * 1024 * 1024) {
+        statusDiv.innerHTML = '<span class="error">文件太大，请选择小于10MB的文件</span>';
+        return;
+    }
+    
+    statusDiv.innerHTML = '<span class="info">上传中...请稍候</span>';
+    
+    try {
+        const formData = new FormData();
+        formData.append('document', file);
+        
+        const response = await fetch('/api/kb/documents', {
+            method: 'POST',
+            headers: {
+                'Authorization': token
+            },
+            body: formData
+        });
+        
+        const result = await response.json();
+        showApiResult(result);
+        
+        if (response.ok) {
+            statusDiv.innerHTML = '<span class="success">✅ 上传成功！文档处理中...</span>';
+            // 清空文件选择
+            fileInput.value = '';
+            // 刷新文档列表
+            setTimeout(() => loadDocuments(), 2000);
+        } else {
+            statusDiv.innerHTML = `<span class="error">上传失败: ${result.error || '未知错误'}</span>`;
+        }
+        
+    } catch (error) {
+        console.error('上传失败:', error);
+        statusDiv.innerHTML = `<span class="error">上传失败: ${error.message}</span>`;
+        showApiResult({ error: error.message });
+    }
+}
+
+// 搜索文档
+async function searchDocuments() {
+    const queryInput = document.getElementById('kb-search-query');
+    const query = queryInput.value.trim();
+    
+    if (!query) {
+        alert('请输入搜索关键词');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/kb/search', {
+            method: 'POST',
+            headers: {
+                'Authorization': token,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                query: query,
+                limit: 10
+            })
+        });
+        
+        const result = await response.json();
+        showApiResult(result);
+        
+        if (response.ok) {
+            displaySearchResults(result);
+            document.getElementById('search-results-section').style.display = 'block';
+        }
+        
+    } catch (error) {
+        console.error('搜索失败:', error);
+        showApiResult({ error: error.message });
+    }
+}
+
+// 显示搜索结果
+function displaySearchResults(result) {
+    const container = document.getElementById('search-results');
+    
+    if (!result.results || result.results.length === 0) {
+        container.innerHTML = '<div class="info">未找到相关文档</div>';
+        return;
+    }
+    
+    let html = `<div style="margin-bottom: 10px; color: #666;">
+                    找到 ${result.count} 个结果，查询: "${result.query}"
+                </div>`;
+    
+    result.results.forEach((item, index) => {
+        const doc = item.document;
+        const relevancePercent = Math.round(item.relevance * 100);
+        const date = new Date(doc.created_at).toLocaleDateString();
+        
+        html += `
+            <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e8e8e8; border-radius: 6px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <div>
+                        <strong>${index + 1}. ${doc.filename}</strong>
+                        <span style="margin-left: 10px; font-size: 12px; color: #666;">${date}</span>
+                    </div>
+                    <div style="background: ${getRelevanceColor(item.relevance)}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+                        相关度: ${relevancePercent}%
+                    </div>
+                </div>
+                
+                <div style="color: #666; font-size: 14px; margin-bottom: 10px;">
+                    📄 匹配片段: ${item.snippet || '无'}
+                </div>
+                
+                <div style="font-size: 12px; color: #888;">
+                    匹配关键词数: ${item.match_count} | 
+                    文件大小: ${formatFileSize(doc.filesize)} | 
+                    状态: ${getStatusBadge(doc.status)}
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// 查看文档详情
+async function viewDocument(docId) {
+    try {
+        const response = await fetch(`/api/kb/documents/${docId}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': token
+            }
+        });
+        
+        const doc = await response.json();
+        showApiResult(doc);
+        
+        // 显示文档内容在弹出框或新区域
+        alert(`文档内容预览（前500字符）:\n\n${doc.content?.substring(0, 500) || '无内容'}...`);
+        
+    } catch (error) {
+        console.error('查看文档失败:', error);
+        showApiResult({ error: error.message });
+    }
+}
+
+// 删除文档
+async function deleteDocument(docId) {
+    if (!confirm('确定要删除这个文档吗？')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/kb/documents/${docId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': token
+            }
+        });
+        
+        const result = await response.json();
+        showApiResult(result);
+        
+        if (response.ok) {
+            alert('文档删除成功');
+            loadDocuments(); // 刷新列表
+        }
+        
+    } catch (error) {
+        console.error('删除文档失败:', error);
+        showApiResult({ error: error.message });
+    }
+}
+
+// 辅助函数：格式化文件大小
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// 辅助函数：获取状态徽章
+function getStatusBadge(status) {
+    const badges = {
+        'uploaded': '<span style="background: #ffd591; color: #d46b08; padding: 2px 8px; border-radius: 12px; font-size: 12px;">已上传</span>',
+        'processing': '<span style="background: #91d5ff; color: #096dd9; padding: 2px 8px; border-radius: 12px; font-size: 12px;">处理中</span>',
+        'processed': '<span style="background: #b7eb8f; color: #389e0d; padding: 2px 8px; border-radius: 12px; font-size: 12px;">已处理</span>',
+        'error': '<span style="background: #ffccc7; color: #cf1322; padding: 2px 8px; border-radius: 12px; font-size: 12px;">错误</span>'
+    };
+    return badges[status] || `<span>${status}</span>`;
+}
+
+// 辅助函数：获取相关度颜色
+function getRelevanceColor(relevance) {
+    if (relevance >= 0.8) return '#52c41a'; // 绿色
+    if (relevance >= 0.5) return '#faad14'; // 橙色
+    return '#ff4d4f'; // 红色
+}
+
+// 登录成功后显示知识库部分
+// 修改现有的登录成功部分，在显示聊天界面的同时显示知识库
+
+
+    </script>
+</body>
+</html>
